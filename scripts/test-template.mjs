@@ -99,3 +99,12 @@ test('configurable seo.titleSuffix appends on short native titles and skips over
   const longDoc=new JSDOM(renderPreview(rebuilt,{config,posts:[longPost],media:new Map(),localAssets:false,kind:'post',post:longPost}).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
   assert.equal(longDoc.title,longPost.title);
 });
+
+test('Header1 emits no duplicate h1 and commentFormIframeSrc provides anchor text',()=>{
+  const home=html({});
+  assert.equal(home.querySelectorAll('h1').length,1);
+  assert.equal(home.querySelector('#Header1')?.querySelector('h1'),null);
+  const B='http://www.google.com/2005/gml/b';
+  const commentIncludable=[...parsed.getElementsByTagNameNS(B,'includable')].find(el=>el.getAttribute('id')==='commentFormIframeSrc');
+  assert.ok(commentIncludable?.textContent.trim().length>0,'commentFormIframeSrc must provide anchor text');
+});
