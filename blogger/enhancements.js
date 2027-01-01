@@ -228,23 +228,41 @@
     var citation = document.querySelector('[data-citation]');
     if (citation) {
       var year = currentPost ? new Date(currentPost.date).getFullYear() : new Date(document.querySelector('.article-meta time').dateTime).getFullYear();
-      citation.textContent = (currentPost && themeData.citationName ? themeData.citationName : document.querySelector('[data-post-author]').textContent + '.') + ' (' + year + '). ' + document.querySelector('h1').textContent + '. ' + (themeData.title || document.title) + '. ' + document.querySelector('link[rel="canonical"]').href;
+      var titleText = (document.querySelector('h1').textContent || '').trim();
+      var titleEnd = /[.!?]$/.test(titleText) ? '' : '.';
+      citation.textContent = (currentPost && themeData.citationName ? themeData.citationName : document.querySelector('[data-post-author]').textContent + '.') + ' (' + year + '). ' + titleText + titleEnd + ' ' + (themeData.title || document.title) + '. ' + document.querySelector('link[rel="canonical"]').href;
+      var copyCitation = document.querySelector('[data-copy-citation]');
+      if (copyCitation) {
+        copyCitation.hidden = false;
+        copyCitation.addEventListener('click', async function () {
+          try {
+            await navigator.clipboard.writeText(citation.textContent);
+            copyCitation.textContent = 'Copied!';
+            setTimeout(function () { copyCitation.textContent = 'Copy citation'; }, 2000);
+          } catch (_) { copyCitation.textContent = 'Select citation to copy'; }
+        });
+      }
     }
     // Related posts are optional: feed access can be disabled by the blog owner.
+    // Query the primary label first, then fall back to the topic label and recent
+    // posts feed so the 3-column grid stays balanced when a narrow label has < 3 matches.
     var related = document.querySelector('[data-related]');
     if (related && related.dataset.label) {
-      var url = new URL('feeds/posts/default/-/' + encodeURIComponent(related.dataset.label), document.querySelector('[data-home]').href);
-      url.search = '?alt=json&max-results=6';
-      fetch(url.href, { credentials: 'same-origin' }).then(function (response) {
-        if (!response.ok) throw new Error('Feed unavailable');
-        return response.json();
-      }).then(function (data) {
-        var list = related.querySelector('[data-related-list]');
-        (data.feed.entry || []).forEach(function (entry) {
+      var homeHref = document.querySelector('[data-home]').href;
+      var topicLink = document.querySelector('.article-meta .blog-tag');
+      var topicLabel = topicLink ? topicLink.textContent.trim() : '';
+      var feedPaths = ['feeds/posts/default/-/' + encodeURIComponent(related.dataset.label)];
+      if (topicLabel && topicLabel !== related.dataset.label) feedPaths.push('feeds/posts/default/-/' + encodeURIComponent(topicLabel));
+      feedPaths.push('feeds/posts/default');
+      var list = related.querySelector('[data-related-list]');
+      var seenPaths = new Set([location.pathname]);
+      var appendEntries = function (data) {
+        (data.feed && data.feed.entry || []).forEach(function (entry) {
           var alternate = (entry.link || []).find(function (link) { return link.rel === 'alternate'; });
           if (!alternate || list.children.length >= 3) return;
           var href = new URL(alternate.href);
-          if (href.origin !== location.origin || href.pathname === location.pathname) return;
+          if (href.origin !== location.origin || seenPaths.has(href.pathname)) return;
+          seenPaths.add(href.pathname);
           var link = document.createElement('a');
           link.href = href.href;
           link.className = 'group flex gap-3 p-3 rounded-lg border border-divider hover:border-primary/40';
@@ -260,8 +278,18 @@
           link.appendChild(details);
           list.appendChild(link);
         });
+      };
+      (async function () {
+        for (var i = 0; i < feedPaths.length && list.children.length < 3; i++) {
+          try {
+            var url = new URL(feedPaths[i], homeHref);
+            url.search = '?alt=json&max-results=6';
+            var response = await fetch(url.href, { credentials: 'same-origin' });
+            if (response.ok) appendEntries(await response.json());
+          } catch (_) { /* Try next fallback feed. */ }
+        }
         related.hidden = !list.children.length;
-      }).catch(function () { /* Core post and native label links remain available. */ });
+      })();
     }
   }
   document.querySelectorAll('[data-current-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
