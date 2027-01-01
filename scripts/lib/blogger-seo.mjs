@@ -90,6 +90,10 @@ export function buildBloggerSeo(config, source, posts, postPath, socialImage) {
   const maxNativeBase = Math.max(10, 70 - suffix.length);
   const titles = conditionalMarkup([
     ...((routeMap.get('/')?.title || config.seo.homeTitle) ? [{ condition: 'data:view.isHomepage', markup: escapeXml(routeMap.get('/')?.title || config.seo.homeTitle) }] : []),
+    { condition: 'data:view.isError', markup: `Page Not Found${escapeXml(suffix)}` },
+    { condition: 'data:view.search.label', markup: `Posts tagged: <data:view.search.label.escaped/>${escapeXml(suffix)}` },
+    { condition: 'data:view.search.query', markup: `Search: <data:view.search.query.escaped/>${escapeXml(suffix)}` },
+    { condition: 'data:view.isArchive', markup: `Archive: <data:blog.pageName.escaped/>${escapeXml(suffix)}` },
     ...routes.filter(route => route.title && route.path !== '/').map(route => ({
       condition: condition('data:blog.canonicalUrl', route.path) + (route.explicitTitle || !route.originalTitle ? '' : ' and data:view.title == ' + JSON.stringify(route.originalTitle)),
       markup: escapeXml(route.title),

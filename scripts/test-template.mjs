@@ -129,4 +129,10 @@ test('inlined fonts and purged/minified CSS retain all responsive and preview cl
     }
   }
   assert.deepEqual([...new Set(missing)],[],'Purged CSS dropped classes present in rendered previews');
+  assert.match(skin,/\.comments iframe\{[^}]*min-height:220px/);
+  assert.equal(html({kind:'error'}).title,'Page Not Found');
+  assert.equal(html({kind:'label'}).title,'Posts tagged: Engineering');
+  assert.equal(html({kind:'search'}).title,'Search: TypeScript');
+  assert.equal(html({kind:'archive'}).title,'Archive: June 2026');
+  assert.ok(html({}).querySelector('[data-menu-toggle] .menu-close-icon'),'Mobile toggle must include close icon');
 });
