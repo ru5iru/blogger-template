@@ -1,13 +1,14 @@
 import { conditionalMarkup, descriptionMetadata, escapeXml, routeCondition } from './blogger-markup.mjs';
 
 export const seoDefaults = {
-  language: 'en', homeTitle: '', homeKeywords: [], emitLegacyKeywords: true,
+  language: 'en', homeTitle: '', titleSuffix: '', homeKeywords: [], emitLegacyKeywords: true,
   noindexPaths: ['/p/privacy-policy.html', '/p/cookie-policy.html'], routes: [],
 };
 
 export function validateSeoConfig(seo) {
   const text = (value, name) => { if (typeof value !== 'string') throw new Error(name + ' must be text'); };
-  text(seo.language, 'seo.language'); text(seo.homeTitle, 'seo.homeTitle');
+  text(seo.language, 'seo.language'); text(seo.homeTitle, 'seo.homeTitle'); text(seo.titleSuffix, 'seo.titleSuffix');
+  if (seo.titleSuffix.length > 35) throw new Error('seo.titleSuffix must be 35 characters or fewer');
   if (!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(seo.language)) throw new Error('seo.language must be a language tag such as en or en-US');
   if (typeof seo.emitLegacyKeywords !== 'boolean') throw new Error('seo.emitLegacyKeywords must be true or false');
   const path = value => typeof value === 'string' && (value === '/' || /^\/[a-zA-Z0-9/_-]+\.html$/.test(value));
@@ -37,15 +38,24 @@ const urlAttribute = (attribute, value) => value.startsWith('/')
   ? `expr:${attribute}='${escapeXml('data:blog.canonicalHomepageUrl + ' + JSON.stringify(value.slice(1)))}'`
   : `${attribute}='${escapeXml(value)}'`;
 
+const withSuffix = (title, suffix) => !suffix || title.endsWith(suffix) ? title : title + suffix;
+
 export function buildBloggerSeo(config, source, posts, postPath, socialImage) {
+  const suffix = config.seo.titleSuffix || '';
   const routeMap = new Map();
   for (const post of posts) {
-    routeMap.set(postPath(post), { path: postPath(post), originalTitle: post.title, ...source.postSEO(post, config.title), imageUrl: post.imageUrl, category: post.category, kind: 'post' });
+    const seo = source.postSEO(post, config.title);
+    routeMap.set(postPath(post), {
+      path: postPath(post), originalTitle: post.title, ...seo,
+      title: withSuffix(seo.title, suffix),
+      imageUrl: post.imageUrl, category: post.category, kind: 'post',
+    });
   }
   if (config.contentMode === 'project') for (const page of source.pages) {
+    const rawTitle = page.seo.title || page.title;
     routeMap.set('/p/' + page.slug + '.html', {
       path: '/p/' + page.slug + '.html', originalTitle: page.title, kind: 'page',
-      title: (page.seo.title || page.title),
+      title: withSuffix(rawTitle, suffix),
       description: page.seo.description || config.description, keywords: page.seo.keywords || [],
       pageType: page.slug === 'about' ? 'AboutPage' : page.slug === 'contact' ? 'ContactPage' : 'WebPage',
       noIndex: page.seo.noIndex || false,
@@ -54,6 +64,15 @@ export function buildBloggerSeo(config, source, posts, postPath, socialImage) {
   // Explicit owner settings override imported defaults, without hardcoding an origin.
   for (const override of config.seo.routes) routeMap.set(override.path, { ...(routeMap.get(override.path) || {}), ...override, explicitTitle: override.title !== undefined, explicitImage: override.imageUrl !== undefined });
   const routes = [...routeMap.values()].map(route => ({ ...route, keywords: unique(route.keywords || []) }));
+  if (suffix) {
+    for (const route of routes) {
+      if (!route.title) continue;
+      if (route.title.length > 70) throw new Error(`SEO title exceeds 70 chars (${route.title.length}): ${route.path} -> ${route.title}`);
+      if (route.originalTitle && route.title.trim().toLowerCase() === route.originalTitle.trim().toLowerCase()) {
+        throw new Error(`SEO title duplicates H1: ${route.path} -> ${route.title}`);
+      }
+    }
+  }
   const branches = (expression, render, filter = () => true) => routes.filter(filter).map(route => ({ condition: condition(expression, route.path), markup: render(route) }));
 
   const descriptions = conditionalMarkup([
@@ -68,12 +87,14 @@ export function buildBloggerSeo(config, source, posts, postPath, socialImage) {
     { condition: 'data:view.isSingleItem', markup: descriptionMetadata('data:view.title', { expression: true }) },
     { condition: 'data:blog.metaDescription', markup: descriptionMetadata('data:blog.metaDescription', { expression: true }) },
   ], descriptionMetadata(config.description));
+  const maxNativeBase = Math.max(10, 70 - suffix.length);
   const titles = conditionalMarkup([
     ...((routeMap.get('/')?.title || config.seo.homeTitle) ? [{ condition: 'data:view.isHomepage', markup: escapeXml(routeMap.get('/')?.title || config.seo.homeTitle) }] : []),
     ...routes.filter(route => route.title && route.path !== '/').map(route => ({
       condition: condition('data:blog.canonicalUrl', route.path) + (route.explicitTitle || !route.originalTitle ? '' : ' and data:view.title == ' + JSON.stringify(route.originalTitle)),
       markup: escapeXml(route.title),
     })),
+    ...(suffix ? [{ condition: `data:view.isSingleItem and snippet(data:view.title, {length: ${maxNativeBase}}) == data:view.title`, markup: `<data:view.title.escaped/>${escapeXml(suffix)}` }] : []),
   ], '<data:view.title.escaped/>');
   const legacy = values => values.length && config.seo.emitLegacyKeywords ? `<meta name='keywords' content='${escapeXml(values.join(', '))}'/>` : '';
   const keywords = conditionalMarkup([

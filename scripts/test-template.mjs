@@ -84,3 +84,18 @@ test('mobile (?m=1) views preserve canonical head URLs and noindex route matchin
   assert.equal(privacyMobile.querySelector('meta[name="robots"]').content,'noindex,follow');
   assert.equal(privacyMobile.querySelector('link[rel="canonical"]').href,data.config.blogUrl+privacy.path);
 });
+
+test('configurable seo.titleSuffix appends on short native titles and skips over 70 chars',async()=>{
+  const config=structuredClone(data.config);
+  config.seo.titleSuffix=' | Second Blog';
+  const fixtures=path.join(root,'blogger/test-output');await fs.mkdir(fixtures,{recursive:true});
+  await fs.writeFile(path.join(fixtures,'suffix-config.json'),JSON.stringify(config));
+  execFileSync(process.execPath,['scripts/build-blogger.mjs','--config',path.join(fixtures,'suffix-config.json'),'--out',path.join(fixtures,'suffix-site')],{cwd:root,stdio:'pipe'});
+  const rebuilt=await fs.readFile(path.join(fixtures,'suffix-site/iamrusiru-blogger.xml'),'utf8');
+  const shortPost={slug:'short',path:'/2026/11/short.html',title:'Short Native Article',body:'<p>Body</p>',labels:[]};
+  const shortDoc=new JSDOM(renderPreview(rebuilt,{config,posts:[shortPost],media:new Map(),localAssets:false,kind:'post',post:shortPost}).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
+  assert.equal(shortDoc.title,'Short Native Article | Second Blog');
+  const longPost={slug:'long',path:'/2026/11/long.html',title:'A Very Long Newly Authored Native Article Title That Exceeds Sixty Characters',body:'<p>Body</p>',labels:[]};
+  const longDoc=new JSDOM(renderPreview(rebuilt,{config,posts:[longPost],media:new Map(),localAssets:false,kind:'post',post:longPost}).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
+  assert.equal(longDoc.title,longPost.title);
+});
