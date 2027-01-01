@@ -1,7 +1,7 @@
 # Standalone Blogger architecture
 
 - `blogger/template.xml`: Blogger XML layout, native post/Page fields and server-rendered metadata.
-- `blogger/design.css` + `styles.css`: original compiled design plus maintained theme rules. CSS SHA-256 at extraction: `12d00fa503751db07954e13851fb16e41dc9e61e3233a8bc37ff841d9e575862`. Edit these files directly; unused classes are intentionally retained to preserve the baseline.
+- `blogger/fonts.css` + `blogger/design.css` + `styles.css`: Latin `@font-face` rules, compiled Tailwind design and maintained platform rules. At build time (`scripts/lib/blogger-css.mjs`), unused utility classes are purged from `design.css` against the theme/component/editor-template corpus, then combined with `fonts.css` and `styles.css` and minified with `esbuild`. Source files remain readable. CSS SHA-256 of `design.css` at extraction: `12d00fa503751db07954e13851fb16e41dc9e61e3233a8bc37ff841d9e575862`.
 - `blogger/source/`: repository-owned presentation fragments and editor block renderers; no personal content. React is a **build-time static renderer** only. There is no React application or React runtime in the installed theme.
 - `scripts/lib/`: configuration, XML validation, metadata, markup and local preview helpers.
 - `blogger/output/`: generated deliverables and verification artifacts. These are committed intentionally. Review generated changes when rebuilding.

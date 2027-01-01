@@ -8,6 +8,7 @@ export const themeDefaults = {
   "seo": {
     "language": "en",
     "homeTitle": "",
+    "titleSuffix": "",
     "homeKeywords": [],
     "emitLegacyKeywords": true,
     "noindexPaths": [

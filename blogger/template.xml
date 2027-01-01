@@ -27,12 +27,12 @@
   <!-- SEO 4: index controls and snippet permissions. Blogger HTTP robots rules
        can impose additional restrictions; keep dashboard settings consistent. -->
   @@SEO_ROBOTS@@
-  <link expr:href='data:blog.homepageUrl + "favicon.ico"' rel='icon'/>
-  <link expr:href='data:blog.homepageUrl + "feeds/posts/default?alt=rss"' rel='alternate' title='Posts RSS' type='application/rss+xml'/>
-  <link expr:href='data:blog.homepageUrl + "feeds/posts/default"' rel='alternate' title='Posts Atom' type='application/atom+xml'/>
-  <link href='https://fonts.googleapis.com' rel='preconnect'/>
+  <!-- Mobile views append ?m=1 to data:blog.homepageUrl; head links use the canonical homepage. -->
+  <link expr:href='data:blog.canonicalHomepageUrl + "favicon.ico"' rel='icon'/>
+  <link expr:href='data:blog.canonicalHomepageUrl + "feeds/posts/default?alt=rss"' rel='alternate' title='Posts RSS' type='application/rss+xml'/>
+  <link expr:href='data:blog.canonicalHomepageUrl + "feeds/posts/default"' rel='alternate' title='Posts Atom' type='application/atom+xml'/>
+  <!-- @font-face rules are inlined in the skin (blogger/fonts.css); only the font files are remote. -->
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
-  <link href='https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Roboto:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap' rel='stylesheet'/>
   <b:skin><![CDATA[
 @@CSS@@
   ]]></b:skin>
@@ -140,6 +140,9 @@
         </b:includable>
         <b:includable id='readingTime' var='post'><span>@@READTIME_MARKUP@@</span></b:includable>
         <b:includable id='postDate' var='post'>@@DATE_MARKUP@@</b:includable>
+        <!-- Blogger's default renders an empty <a id='comment-editor-src'>; its comment
+             script only reads the href/id, so a visually hidden label is safe. -->
+        <b:includable id='commentFormIframeSrc' var='post'><a expr:href='data:post.commentFormIframeSrc' id='comment-editor-src'><span class='sr-only'>Blogger comment form</span></a></b:includable>
         <b:includable id='pager'>
           <nav aria-label='Post pagination' class='flex flex-wrap items-center justify-between gap-4 mt-10'>
             <b:if cond='data:newerPageUrl'><a class='px-6 py-3 border border-divider rounded-full hover:text-primary' expr:href='data:newerPageUrl' rel='prev'>← Newer posts</a></b:if>
@@ -152,7 +155,12 @@
       <aside class='listing-sidebar'>
         <div class='space-y-10'>
           @@TOPICS@@
+          <!-- Header1: Blogger keeps (or re-adds) its title gadget in Layout. The visible
+               branding lives in themeHeader, so this gadget renders no second h1. -->
           <b:section id='sidebar' class='sidebar' showaddelement='yes'>
+            <b:widget id='Header1' type='Header' version='2' title='Blog title (rendered by the theme header)' locked='no'>
+              <b:includable id='main'/>
+            </b:widget>
             <b:widget id='Label1' type='Label' version='2' title='Tags' locked='no'>
               <b:widget-settings><b:widget-setting name='sorting'>ALPHA</b:widget-setting><b:widget-setting name='display'>CLOUD</b:widget-setting><b:widget-setting name='showFreqNumbers'>false</b:widget-setting></b:widget-settings>
               <b:includable id='main'><h2 class='font-display text-lg font-semibold mb-4'><data:title/></h2><div class='blogger-labels'><b:loop values='data:labels' var='label'><b:if cond='!(data:label.name in @@TOPICS_SET@@)'><a expr:href='data:label.url' expr:data-label-count='data:label.count'>#<data:label.name/> <span class='sr-only'>(<data:label.count/> posts)</span></a></b:if></b:loop></div></b:includable>
@@ -161,7 +169,7 @@
             @@POPULAR_POSTS@@
           </b:section>
           @@CONNECT@@
-          <form expr:action='data:blog.homepageUrl + "search"' method='get' role='search'><label class='font-display text-lg block mb-4' for='blog-search'>Search this blog</label><div class='flex gap-2'><input class='min-w-0 w-full px-3 py-2 rounded-lg border border-divider bg-background' id='blog-search' name='q' placeholder='Search posts…' type='search' expr:value='data:view.search.query'/><button class='px-4 py-2 bg-primary text-primary-foreground rounded-full' type='submit'>Search</button></div></form>
+          <form expr:action='data:blog.canonicalHomepageUrl + "search"' method='get' role='search'><label class='font-display text-lg block mb-4' for='blog-search'>Search this blog</label><div class='flex gap-2'><input class='min-w-0 w-full px-3 py-2 rounded-lg border border-divider bg-background' id='blog-search' name='q' placeholder='Search posts…' type='search' expr:value='data:view.search.query'/><button class='px-4 py-2 bg-primary text-primary-foreground rounded-full' type='submit'>Search</button></div></form>
         </div>
       </aside>
     </b:if>

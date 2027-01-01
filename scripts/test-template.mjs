@@ -73,3 +73,60 @@ test('a second owner build updates branding, topics, links and metadata while pr
   assert.equal(links.find(a=>a.textContent.trim()==='Portfolio').getAttribute('href'),config.links.portfolio);
   assert.equal(resolveThemeConfig({ ...config,hero:{...config.hero} }).author,'Second Author');
 });
+
+test('mobile (?m=1) views preserve canonical head URLs and noindex route matching',()=>{
+  const homeMobile=html({requestUrl:data.config.blogUrl+'/?m=1'});
+  assert.equal(homeMobile.querySelector('link[rel="author"]').href,data.config.blogUrl+'/p/about.html');
+  assert.equal(homeMobile.querySelector('link[rel="icon"]').href,data.config.blogUrl+'/favicon.ico');
+  assert.equal(homeMobile.querySelector('form[role="search"]').action,data.config.blogUrl+'/search');
+  const privacy={slug:'privacy-policy',path:'/p/privacy-policy.html',title:'Privacy Policy',body:'<p>Policy</p>',labels:[]};
+  const privacyMobile=html({kind:'page',post:privacy,posts:[privacy],requestUrl:data.config.blogUrl+privacy.path+'?m=1'});
+  assert.equal(privacyMobile.querySelector('meta[name="robots"]').content,'noindex,follow');
+  assert.equal(privacyMobile.querySelector('link[rel="canonical"]').href,data.config.blogUrl+privacy.path);
+});
+
+test('configurable seo.titleSuffix appends on short native titles and skips over 70 chars',async()=>{
+  const config=structuredClone(data.config);
+  config.seo.titleSuffix=' | Second Blog';
+  const fixtures=path.join(root,'blogger/test-output');await fs.mkdir(fixtures,{recursive:true});
+  await fs.writeFile(path.join(fixtures,'suffix-config.json'),JSON.stringify(config));
+  execFileSync(process.execPath,['scripts/build-blogger.mjs','--config',path.join(fixtures,'suffix-config.json'),'--out',path.join(fixtures,'suffix-site')],{cwd:root,stdio:'pipe'});
+  const rebuilt=await fs.readFile(path.join(fixtures,'suffix-site/iamrusiru-blogger.xml'),'utf8');
+  const shortPost={slug:'short',path:'/2026/11/short.html',title:'Short Native Article',body:'<p>Body</p>',labels:[]};
+  const shortDoc=new JSDOM(renderPreview(rebuilt,{config,posts:[shortPost],media:new Map(),localAssets:false,kind:'post',post:shortPost}).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
+  assert.equal(shortDoc.title,'Short Native Article | Second Blog');
+  const longPost={slug:'long',path:'/2026/11/long.html',title:'A Very Long Newly Authored Native Article Title That Exceeds Sixty Characters',body:'<p>Body</p>',labels:[]};
+  const longDoc=new JSDOM(renderPreview(rebuilt,{config,posts:[longPost],media:new Map(),localAssets:false,kind:'post',post:longPost}).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
+  assert.equal(longDoc.title,longPost.title);
+});
+
+test('Header1 emits no duplicate h1 and commentFormIframeSrc provides anchor text',()=>{
+  const home=html({});
+  assert.equal(home.querySelectorAll('h1').length,1);
+  assert.equal(home.querySelector('#Header1')?.querySelector('h1'),null);
+  const B='http://www.google.com/2005/gml/b';
+  const commentIncludable=[...parsed.getElementsByTagNameNS(B,'includable')].find(el=>el.getAttribute('id')==='commentFormIframeSrc');
+  assert.ok(commentIncludable?.textContent.trim().length>0,'commentFormIframeSrc must provide anchor text');
+});
+
+test('inlined fonts and purged/minified CSS retain all responsive and preview classes',async()=>{
+  assert.doesNotMatch(xml,/fonts\.googleapis\.com\/css2/);
+  assert.match(xml,/@font-face/);
+  const skin=parsed.getElementsByTagNameNS('http://www.google.com/2005/gml/b','skin')[0].textContent;
+  for(const required of ['md\\:flex-row','lg\\:flex-row','sm\\:block','md\\:text-5xl','hover\\:text-primary','group-hover\\:text-primary']){
+    assert.ok(skin.includes(required),'Purged CSS dropped required utility: '+required);
+  }
+  const rawDesign=await fs.readFile(path.join(root,'blogger/design.css'),'utf8');
+  const escapeClass=name=>name.replace(/([^a-zA-Z0-9_-])/g,'\\$1');
+  const missing=[];
+  for(const previewFile of ['home.html','search.html','label.html','archive.html','error.html']){
+    const doc=new JSDOM((await fs.readFile(path.join(out,'preview',previewFile),'utf8')).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
+    for(const el of doc.querySelectorAll('[class]')){
+      for(const cls of el.classList){
+        const escaped='.'+escapeClass(cls);
+        if(rawDesign.includes(escaped)&&!skin.includes(escaped)) missing.push(previewFile+':'+cls);
+      }
+    }
+  }
+  assert.deepEqual([...new Set(missing)],[],'Purged CSS dropped classes present in rendered previews');
+});

@@ -22,10 +22,11 @@
   }
   document.querySelectorAll('#Blog1 article').forEach(function (article) {
     if (article.querySelector('[data-article-body]')) return;
+    var excerpt = article.querySelector('p');
+    if (excerpt) excerpt.textContent = excerpt.textContent.replace(/^\s*TL;DR\s*/i, '');
     var link = article.querySelector('h2 a');
     var post = link && knownPost(link.href);
     if (!post) return;
-    var excerpt = article.querySelector('p');
     if (excerpt) excerpt.textContent = post.excerpt;
     syncDate(article.querySelector('time'), post);
     var reading = article.querySelector('[data-card-reading]');

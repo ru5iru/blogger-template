@@ -4,6 +4,7 @@
   "seo": {
     "language": "en",
     "homeTitle": "",
+    "titleSuffix": "",
     "homeKeywords": [],
     "emitLegacyKeywords": true,
     "noindexPaths": [

@@ -29,3 +29,9 @@ Check home, representative posts, Pages, Label/search/archive and missing routes
 npm run verify:blogger:live checks the build's route inventory. Native mode contains no source-export posts/Pages; configured seo.routes can add checks, but the script does not automatically discover all native entries. Inspect native content separately. Local preview/automated tests are not Blogger's compiler and do not certify indexing or AI inclusion.
 
 Use [the authoring skill](SKILL.md) and its SEO-review companion for a local publishing packet and editorial review. See [writing](WRITING.md) for body snippets and Blogger editor steps.
+
+## Optional title suffix and mobile (`?m=1`) behavior
+
+- Set `seo.titleSuffix` in `blogger/config.json` (for example `" | Your Name"`) to append a brand suffix to `<title>` on configured routes and on newly authored single items whose combined title stays within 70 characters, avoiding duplicate `<h1>`/`<title>` pairs. Leave it empty (`""`) to emit native titles verbatim.
+- Head, schema, search-form, and canonical route-condition URLs use `data:blog.canonicalHomepageUrl` so Blogger's mobile `?m=1` views retain valid links, titles, keywords, and `noindex` policies.
+- Run `npm run verify:blogger:live` after deployment to check both desktop and mobile (`?m=1`) responses, single `<h1>`, anchor text, and `robots.txt` sitemap hosts.
