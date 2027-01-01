@@ -108,3 +108,25 @@ test('Header1 emits no duplicate h1 and commentFormIframeSrc provides anchor tex
   const commentIncludable=[...parsed.getElementsByTagNameNS(B,'includable')].find(el=>el.getAttribute('id')==='commentFormIframeSrc');
   assert.ok(commentIncludable?.textContent.trim().length>0,'commentFormIframeSrc must provide anchor text');
 });
+
+test('inlined fonts and purged/minified CSS retain all responsive and preview classes',async()=>{
+  assert.doesNotMatch(xml,/fonts\.googleapis\.com\/css2/);
+  assert.match(xml,/@font-face/);
+  const skin=parsed.getElementsByTagNameNS('http://www.google.com/2005/gml/b','skin')[0].textContent;
+  for(const required of ['md\\:flex-row','lg\\:flex-row','sm\\:block','md\\:text-5xl','hover\\:text-primary','group-hover\\:text-primary']){
+    assert.ok(skin.includes(required),'Purged CSS dropped required utility: '+required);
+  }
+  const rawDesign=await fs.readFile(path.join(root,'blogger/design.css'),'utf8');
+  const escapeClass=name=>name.replace(/([^a-zA-Z0-9_-])/g,'\\$1');
+  const missing=[];
+  for(const previewFile of ['home.html','search.html','label.html','archive.html','error.html']){
+    const doc=new JSDOM((await fs.readFile(path.join(out,'preview',previewFile),'utf8')).replace(/<style>[\s\S]*?<\/style>/g,'')).window.document;
+    for(const el of doc.querySelectorAll('[class]')){
+      for(const cls of el.classList){
+        const escaped='.'+escapeClass(cls);
+        if(rawDesign.includes(escaped)&&!skin.includes(escaped)) missing.push(previewFile+':'+cls);
+      }
+    }
+  }
+  assert.deepEqual([...new Set(missing)],[],'Purged CSS dropped classes present in rendered previews');
+});

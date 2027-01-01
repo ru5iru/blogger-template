@@ -15,6 +15,7 @@ import { prepareBloggerPosts } from './lib/blogger-content.mjs';
 import { renderBloggerProse } from './lib/blogger-richtext.mjs';
 import { responsiveAttributes } from './lib/blogger-images.mjs';
 import { engineeringHub } from './lib/blogger-hub.mjs';
+import { corpusTokens, minifyCss, minifyScript, purgeCss } from './lib/blogger-css.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -174,13 +175,40 @@ const relatedMarkup = p => {
   return xmlFragment(responsiveFragment(related.innerHTML, 'related'));
 };
 const uiPosts = themePosts.map(p => ({ path: postPath(p), title: p.title, excerpt: p.excerpt, date: p.date, readTime: source.readingTimes[p.slug], tags: p.tags, category: p.category, imageUrl: p.imageUrl, related: p.relatedPosts || [] }));
-const css = await fs.readFile(path.join(root, 'blogger/design.css'), 'utf8') + '\n' + await fs.readFile(path.join(root, 'blogger/styles.css'), 'utf8');
-const socialImage = config.socialImageUrl || config.profile.portraitUrl || (config.contentMode === 'project' ? mediaUrl('profile-headshot.jpg') : '');
-const seo = buildBloggerSeo(config, themeSource, themePosts, postPath, socialImage);
 const templateSource = await fs.readFile(path.join(root, 'blogger/template.xml'), 'utf8');
 const enhancementScript = await fs.readFile(path.join(root, 'blogger/enhancements.js'), 'utf8');
 const popularMarkup = await fs.readFile(path.join(root, 'blogger/fragments/popular-posts.xml'), 'utf8');
-const buildId = createHash('sha256').update(templateSource).update(css).update(enhancementScript).update(popularMarkup).update(JSON.stringify({ config, regions, routes: seo.routes, posts: themePosts })).digest('hex').slice(0, 20);
+const headerFragment = await fs.readFile(path.join(root, 'blogger/fragments/header.html'), 'utf8');
+const editorMarkup = Object.values(editorTemplates(source));
+async function collectCorpusFiles(dir) {
+  const files = [];
+  for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...await collectCorpusFiles(full));
+    else if (/\.(?:html|tsx|xml|mjs)$/.test(entry.name)) files.push(await fs.readFile(full, 'utf8'));
+  }
+  return files;
+}
+const cssCorpus = corpusTokens([
+  templateSource, popularMarkup, headerFragment, enhancementScript,
+  ...Object.values(regions), ...editorMarkup,
+  source.hero, source.footer, source.sidebar, source.share,
+  ...source.pages.map(page => page.html),
+  ...await collectCorpusFiles(path.join(root, 'blogger/source/components')),
+  ...await collectCorpusFiles(path.join(root, 'blogger/source/pages')),
+  'code-block post-summary rounded-xl bg-primary/5 border border-primary/10 px-6 py-5 mb-10 text-sm font-semibold text-primary uppercase tracking-wider mb-2 text-body text-base leading-relaxed w-full mt-12 mt-5 border-divider bg-warm p-5',
+  'hidden sm:block flex-shrink-0 w-40 h-28 md:w-48 md:h-32 rounded-lg overflow-hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
+  'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium transition-colors bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground gap-2 px-3 py-2',
+  'my-12 font-display text-2xl font-semibold mb-6 related-grid mt-16 text-left text-xl mb-4 space-y-3 border-b pb-3 block hover:text-primary text-xs group flex gap-3 p-3 hover:border-primary/40 w-12 h-12 rounded-md min-w-0 line-clamp-2',
+]);
+const rawDesignCss = await fs.readFile(path.join(root, 'blogger/design.css'), 'utf8');
+const rawFontsCss = await fs.readFile(path.join(root, 'blogger/fonts.css'), 'utf8');
+const rawStylesCss = await fs.readFile(path.join(root, 'blogger/styles.css'), 'utf8');
+const css = await minifyCss(rawFontsCss + '\n' + purgeCss(rawDesignCss, cssCorpus).css + '\n' + rawStylesCss);
+const minifiedScript = await minifyScript(enhancementScript);
+const socialImage = config.socialImageUrl || config.profile.portraitUrl || (config.contentMode === 'project' ? mediaUrl('profile-headshot.jpg') : '');
+const seo = buildBloggerSeo(config, themeSource, themePosts, postPath, socialImage);
+const buildId = createHash('sha256').update(templateSource).update(css).update(minifiedScript).update(popularMarkup).update(JSON.stringify({ config, regions, routes: seo.routes, posts: themePosts })).digest('hex').slice(0, 20);
 const substitutions = {
   BUILD_ID: buildId,
   CSS: css,
@@ -204,7 +232,7 @@ const substitutions = {
   DATE_MARKUP: conditionalMarkup(routeBranches(p => `<time datetime='${date(p.date).slice(0, 10)}'>${escape(p.date)}</time>`), '<time expr:datetime="data:post.date.iso8601"><data:post.date/></time>'),
   RELATED_POSTS: conditionalMarkup(routeBranches(relatedMarkup), `<b:loop values='data:post.labels' var='label' index='i'><b:if cond='data:i == 0'><section class='my-12' data-related='' expr:data-label='data:label.name' hidden='hidden'><h2 class='font-display text-2xl font-semibold mb-6'>You might also like</h2><div class='related-grid' data-related-list=''/></section></b:if></b:loop>`),
   RECENT_POSTS: themePosts.length ? '<section class="mt-16 text-left"><h2 class="font-display text-xl font-semibold mb-4">Recent posts</h2><ul class="space-y-3">' + themePosts.slice(0, 3).map(p => `<li class="border-b border-divider pb-3"><a href="${postPath(p)}" class="block hover:text-primary"><p class="font-display text-base font-medium">${escape(p.title)}</p><time class="text-xs text-muted-foreground">${escape(p.date)}</time></a></li>`).join('') + '</ul></section>' : '',
-  SCRIPT: enhancementScript,
+  SCRIPT: minifiedScript,
   PORTRAIT: escape(portrait),
   EXCERPT_MARKUP: conditionalMarkup(themePosts.map(p => ({
     condition: routeCondition('data:post.url', postPath(p)), markup: escape(p.excerpt),

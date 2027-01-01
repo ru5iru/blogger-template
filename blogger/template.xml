@@ -31,9 +31,8 @@
   <link expr:href='data:blog.canonicalHomepageUrl + "favicon.ico"' rel='icon'/>
   <link expr:href='data:blog.canonicalHomepageUrl + "feeds/posts/default?alt=rss"' rel='alternate' title='Posts RSS' type='application/rss+xml'/>
   <link expr:href='data:blog.canonicalHomepageUrl + "feeds/posts/default"' rel='alternate' title='Posts Atom' type='application/atom+xml'/>
-  <link href='https://fonts.googleapis.com' rel='preconnect'/>
+  <!-- @font-face rules are inlined in the skin (blogger/fonts.css); only the font files are remote. -->
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
-  <link href='https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Roboto:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap' rel='stylesheet'/>
   <b:skin><![CDATA[
 @@CSS@@
   ]]></b:skin>
