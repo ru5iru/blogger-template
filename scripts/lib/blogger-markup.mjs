@@ -17,10 +17,11 @@ export function conditionalMarkup(branches, fallback = '') {
 export function routeCondition(urlExpression, route) {
   if (!/^data:(?:blog\.canonicalUrl|post\.url)$/.test(urlExpression)) throw new Error('Unexpected route URL expression');
   if (!/^\/[a-zA-Z0-9/_-]+\.html$/.test(route)) throw new Error('Unsafe Blogger route: ' + route);
-  // Keep both operands URL-typed. Concatenating a native URL with text is not
-  // equivalent to JavaScript string concatenation in Blogger's compiler.
-  // path() also follows the destination blog's custom domain automatically.
-  return `${urlExpression} == path(data:blog.homepageUrl, "${route}")`;
+  // Keep both operands URL-typed and matched for mobile (?m=1):
+  // data:blog.canonicalUrl omits ?m=1, while data:blog.homepageUrl and
+  // data:post.url include ?m=1 on mobile views.
+  const base = urlExpression === 'data:blog.canonicalUrl' ? 'data:blog.canonicalHomepageUrl' : 'data:blog.homepageUrl';
+  return `${urlExpression} == path(${base}, "${route}")`;
 }
 
 export function descriptionMetadata(value, { expression = false } = {}) {

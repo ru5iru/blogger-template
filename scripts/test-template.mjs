@@ -73,3 +73,14 @@ test('a second owner build updates branding, topics, links and metadata while pr
   assert.equal(links.find(a=>a.textContent.trim()==='Portfolio').getAttribute('href'),config.links.portfolio);
   assert.equal(resolveThemeConfig({ ...config,hero:{...config.hero} }).author,'Second Author');
 });
+
+test('mobile (?m=1) views preserve canonical head URLs and noindex route matching',()=>{
+  const homeMobile=html({requestUrl:data.config.blogUrl+'/?m=1'});
+  assert.equal(homeMobile.querySelector('link[rel="author"]').href,data.config.blogUrl+'/p/about.html');
+  assert.equal(homeMobile.querySelector('link[rel="icon"]').href,data.config.blogUrl+'/favicon.ico');
+  assert.equal(homeMobile.querySelector('form[role="search"]').action,data.config.blogUrl+'/search');
+  const privacy={slug:'privacy-policy',path:'/p/privacy-policy.html',title:'Privacy Policy',body:'<p>Policy</p>',labels:[]};
+  const privacyMobile=html({kind:'page',post:privacy,posts:[privacy],requestUrl:data.config.blogUrl+privacy.path+'?m=1'});
+  assert.equal(privacyMobile.querySelector('meta[name="robots"]').content,'noindex,follow');
+  assert.equal(privacyMobile.querySelector('link[rel="canonical"]').href,data.config.blogUrl+privacy.path);
+});

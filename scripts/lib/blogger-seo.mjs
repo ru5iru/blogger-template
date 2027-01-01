@@ -34,7 +34,7 @@ const unique = values => [...new Map(values.map(value => [value.trim().toLowerCa
 const meta = (property, value, expression = false) => `<meta itemprop='${property}' ${expression ? 'expr:content' : 'content'}='${escapeXml(value)}'/>`;
 const condition = (expression, path) => path === '/' ? 'data:view.isHomepage' : routeCondition(expression, path);
 const urlAttribute = (attribute, value) => value.startsWith('/')
-  ? `expr:${attribute}='${escapeXml('data:blog.homepageUrl + ' + JSON.stringify(value.slice(1)))}'`
+  ? `expr:${attribute}='${escapeXml('data:blog.canonicalHomepageUrl + ' + JSON.stringify(value.slice(1)))}'`
   : `${attribute}='${escapeXml(value)}'`;
 
 export function buildBloggerSeo(config, source, posts, postPath, socialImage) {
@@ -100,14 +100,14 @@ ${meta('name', config.author)}<link itemprop='url' ${urlAttribute('href', config
 ${Object.values(config.links).filter(href => href.startsWith('https://') && new URL(href).pathname !== '/' && href !== config.links.portfolio).map(href => `<link itemprop='sameAs' href='${escapeXml(href)}'/>`).join('')}
 </div>`;
   const site = `<!-- SEO/AEO/GEO: server-rendered identity; values match the visible owner and blog. -->
-<div itemscope='itemscope' itemtype='https://schema.org/WebSite' expr:itemid='data:blog.homepageUrl + "#website"'>
-${meta('name', 'data:blog.title', true)}<link itemprop='url' expr:href='data:blog.homepageUrl'/>${meta('inLanguage', config.seo.language)}
-<div itemprop='hasPart' itemscope='itemscope' itemtype='https://schema.org/Blog' expr:itemid='data:blog.homepageUrl + "#blog"'>
-${meta('name', 'data:blog.title', true)}<link itemprop='url' expr:href='data:blog.homepageUrl'/>${meta('inLanguage', config.seo.language)}${owner('publisher')}
+<div itemscope='itemscope' itemtype='https://schema.org/WebSite' expr:itemid='data:blog.canonicalHomepageUrl + "#website"'>
+${meta('name', 'data:blog.title', true)}<link itemprop='url' expr:href='data:blog.canonicalHomepageUrl'/>${meta('inLanguage', config.seo.language)}
+<div itemprop='hasPart' itemscope='itemscope' itemtype='https://schema.org/Blog' expr:itemid='data:blog.canonicalHomepageUrl + "#blog"'>
+${meta('name', 'data:blog.title', true)}<link itemprop='url' expr:href='data:blog.canonicalHomepageUrl'/>${meta('inLanguage', config.seo.language)}${owner('publisher')}
 </div></div>`;
   const breadcrumbs = `<!-- SEO: canonical Home/current-page breadcrumbs, with no extra visible navigation. -->
 <b:if cond='data:view.isSingleItem and !data:view.isError'><div itemscope='itemscope' itemtype='https://schema.org/BreadcrumbList'>
-<div itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'>${meta('position', '1')}${meta('name', 'Home')}<link itemprop='item' expr:href='data:blog.homepageUrl'/></div>
+<div itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'>${meta('position', '1')}${meta('name', 'Home')}<link itemprop='item' expr:href='data:blog.canonicalHomepageUrl'/></div>
 <div itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'>${meta('position', '2')}${meta('name', 'data:view.title', true)}<link itemprop='item' expr:href='data:blog.canonicalUrl'/></div>
 </div></b:if>`;
 

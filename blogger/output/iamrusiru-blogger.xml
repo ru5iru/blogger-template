@@ -5,7 +5,7 @@
   <meta charset='utf-8'/>
   <meta content='width=device-width, initial-scale=1' name='viewport'/>
   <!-- Release provenance for hosted verification; this is not an SEO signal. -->
-  <meta content='4fbdb0bb329f0e762d5f' name='blogger-theme-build'/>
+  <meta content='32d5250a6b4e85921f6f' name='blogger-theme-build'/>
   <!-- SEO 1: one route-specific title, canonical and description per key.
        Blogger Search description overrides imported/build defaults. No JS required. -->
   <title><data:view.title.escaped/></title>
@@ -34,7 +34,7 @@
   <!-- SEO 2: optional legacy keyword metadata; Google does not use it for ranking.
        Native post Labels also become structured keywords in the article below. -->
   
-  <link rel='author' expr:href='data:blog.homepageUrl + &quot;p/about.html&quot;'/>
+  <link rel='author' expr:href='data:blog.canonicalHomepageUrl + &quot;p/about.html&quot;'/>
   <!-- SEO 3: social previews; full visible title and canonical destination. -->
   <meta expr:content='data:view.title' property='og:title'/>
   <b:if cond='!data:view.isError'><meta expr:content='data:blog.canonicalUrl' property='og:url'/></b:if>
@@ -52,16 +52,17 @@
        can impose additional restrictions; keep dashboard settings consistent. -->
   <b:if cond='data:view.isSearch or data:view.isArchive or data:view.isError'>
 <meta name="robots" content="noindex,follow"/>
-<b:elseif cond='data:blog.canonicalUrl == path(data:blog.homepageUrl, &quot;/p/privacy-policy.html&quot;)'/>
+<b:elseif cond='data:blog.canonicalUrl == path(data:blog.canonicalHomepageUrl, &quot;/p/privacy-policy.html&quot;)'/>
 <meta name="robots" content="noindex,follow"/>
-<b:elseif cond='data:blog.canonicalUrl == path(data:blog.homepageUrl, &quot;/p/cookie-policy.html&quot;)'/>
+<b:elseif cond='data:blog.canonicalUrl == path(data:blog.canonicalHomepageUrl, &quot;/p/cookie-policy.html&quot;)'/>
 <meta name="robots" content="noindex,follow"/>
 <b:else/>
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1"/>
 </b:if>
-  <link expr:href='data:blog.homepageUrl + "favicon.ico"' rel='icon'/>
-  <link expr:href='data:blog.homepageUrl + "feeds/posts/default?alt=rss"' rel='alternate' title='Posts RSS' type='application/rss+xml'/>
-  <link expr:href='data:blog.homepageUrl + "feeds/posts/default"' rel='alternate' title='Posts Atom' type='application/atom+xml'/>
+  <!-- Mobile views append ?m=1 to data:blog.homepageUrl; head links use the canonical homepage. -->
+  <link expr:href='data:blog.canonicalHomepageUrl + "favicon.ico"' rel='icon'/>
+  <link expr:href='data:blog.canonicalHomepageUrl + "feeds/posts/default?alt=rss"' rel='alternate' title='Posts RSS' type='application/rss+xml'/>
+  <link expr:href='data:blog.canonicalHomepageUrl + "feeds/posts/default"' rel='alternate' title='Posts Atom' type='application/atom+xml'/>
   <link href='https://fonts.googleapis.com' rel='preconnect'/>
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
   <link href='https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Roboto:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap' rel='stylesheet'/>
@@ -3717,16 +3718,16 @@ body#layout .theme-region, body#layout .theme-region > .widget { display: block;
   <!-- AEO/GEO 1: semantic identity and breadcrumbs, rendered on the server.
        These microdata nodes contain metadata only and add no visible sections. -->
   <!-- SEO/AEO/GEO: server-rendered identity; values match the visible owner and blog. -->
-<div itemscope='itemscope' itemtype='https://schema.org/WebSite' expr:itemid='data:blog.homepageUrl + "#website"'>
-<meta itemprop='name' expr:content='data:blog.title'/><link itemprop='url' expr:href='data:blog.homepageUrl'/><meta itemprop='inLanguage' content='en'/>
-<div itemprop='hasPart' itemscope='itemscope' itemtype='https://schema.org/Blog' expr:itemid='data:blog.homepageUrl + "#blog"'>
-<meta itemprop='name' expr:content='data:blog.title'/><link itemprop='url' expr:href='data:blog.homepageUrl'/><meta itemprop='inLanguage' content='en'/><div itemprop='publisher' itemscope='itemscope' itemtype='https://schema.org/Person'>
-<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.homepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
+<div itemscope='itemscope' itemtype='https://schema.org/WebSite' expr:itemid='data:blog.canonicalHomepageUrl + "#website"'>
+<meta itemprop='name' expr:content='data:blog.title'/><link itemprop='url' expr:href='data:blog.canonicalHomepageUrl'/><meta itemprop='inLanguage' content='en'/>
+<div itemprop='hasPart' itemscope='itemscope' itemtype='https://schema.org/Blog' expr:itemid='data:blog.canonicalHomepageUrl + "#blog"'>
+<meta itemprop='name' expr:content='data:blog.title'/><link itemprop='url' expr:href='data:blog.canonicalHomepageUrl'/><meta itemprop='inLanguage' content='en'/><div itemprop='publisher' itemscope='itemscope' itemtype='https://schema.org/Person'>
+<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.canonicalHomepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
 
 </div>
 </div></div><!-- SEO: canonical Home/current-page breadcrumbs, with no extra visible navigation. -->
 <b:if cond='data:view.isSingleItem and !data:view.isError'><div itemscope='itemscope' itemtype='https://schema.org/BreadcrumbList'>
-<div itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'><meta itemprop='position' content='1'/><meta itemprop='name' content='Home'/><link itemprop='item' expr:href='data:blog.homepageUrl'/></div>
+<div itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'><meta itemprop='position' content='1'/><meta itemprop='name' content='Home'/><link itemprop='item' expr:href='data:blog.canonicalHomepageUrl'/></div>
 <div itemprop='itemListElement' itemscope='itemscope' itemtype='https://schema.org/ListItem'><meta itemprop='position' content='2'/><meta itemprop='name' expr:content='data:view.title'/><link itemprop='item' expr:href='data:blog.canonicalUrl'/></div>
 </div></b:if>
   <a class='skip-link' href='#main-content'>Skip to main content</a>
@@ -3787,12 +3788,12 @@ body#layout .theme-region, body#layout .theme-region > .widget { display: block;
 <meta itemprop='description' expr:content='snippet(data:post.body, {length: 160, links: false, linebreaks: false})'/>
 </b:if><b:loop values='data:post.labels' var='keyword'><meta itemprop='keywords' expr:content='data:keyword.name'/></b:loop><meta itemprop='inLanguage' content='en'/><link itemprop='url' expr:href='data:post.url'/><b:if cond='data:post.url == path(data:blog.homepageUrl, &quot;/p/about.html&quot;)'>
 <meta itemprop='additionalType' content='https://schema.org/AboutPage'/><div itemprop='mainEntity' itemscope='itemscope' itemtype='https://schema.org/Person'>
-<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.homepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
+<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.canonicalHomepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
 
 </div>
 <b:elseif cond='data:post.url == path(data:blog.homepageUrl, &quot;/p/contact.html&quot;)'/>
 <meta itemprop='additionalType' content='https://schema.org/ContactPage'/><div itemprop='mainEntity' itemscope='itemscope' itemtype='https://schema.org/Person'>
-<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.homepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
+<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.canonicalHomepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
 
 </div>
 <b:else/>
@@ -3855,7 +3856,7 @@ body#layout .theme-region, body#layout .theme-region > .widget { display: block;
 <b:if cond='data:post.date'><meta itemprop='datePublished' expr:content='data:post.date.iso8601'/></b:if><meta itemprop='isAccessibleForFree' content='true'/>
 <b:loop values='data:post.labels' var='section'><b:if cond='data:section.name in {&quot;Engineering&quot;, &quot;Career&quot;, &quot;Tutorials&quot;, &quot;Side Projects&quot;, &quot;Reading&quot;, &quot;Personal&quot;}'><meta itemprop='articleSection' expr:content='data:section.name'/></b:if></b:loop>
 <div itemprop='publisher' itemscope='itemscope' itemtype='https://schema.org/Person'>
-<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.homepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
+<meta itemprop='name' content='Your name'/><link itemprop='url' expr:href='data:blog.canonicalHomepageUrl + &quot;p/about.html&quot;'/><meta itemprop='jobTitle' content='Writer'/>
 
 </div>
             <div>
@@ -3937,7 +3938,7 @@ body#layout .theme-region, body#layout .theme-region > .widget { display: block;
 <b:widget-settings><b:widget-setting name='content'><![CDATA[<div><h3 class="font-display text-lg font-semibold text-display mb-3">Let's connect</h3><p class="text-body text-sm leading-relaxed mb-4">Find me on socials or get in touch.</p><div class="flex gap-3 flex-wrap"><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-caption hover:text-primary hover:bg-primary/10 transition-all" aria-label="LinkedIn" data-theme-link="linkedin"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-linkedin"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg></a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-caption hover:text-primary hover:bg-primary/10 transition-all" aria-label="Facebook" data-theme-link="facebook"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-facebook"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-caption hover:text-primary hover:bg-primary/10 transition-all" aria-label="Instagram" data-theme-link="instagram"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg></a><a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-caption hover:text-primary hover:bg-primary/10 transition-all" aria-label="GitHub" data-theme-link="github"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg></a><a href="https://x.com/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-warm flex items-center justify-center text-caption hover:text-primary hover:bg-primary/10 transition-all" aria-label="X" data-theme-link="twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.741l7.73-8.835L1.254 2.25H8.08l4.258 5.632 5.906-5.632Zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a></div></div>]]></b:widget-setting></b:widget-settings>
 <b:includable id='main'><data:content/></b:includable>
 </b:widget></b:section>
-          <form expr:action='data:blog.homepageUrl + "search"' method='get' role='search'><label class='font-display text-lg block mb-4' for='blog-search'>Search this blog</label><div class='flex gap-2'><input class='min-w-0 w-full px-3 py-2 rounded-lg border border-divider bg-background' id='blog-search' name='q' placeholder='Search posts…' type='search' expr:value='data:view.search.query'/><button class='px-4 py-2 bg-primary text-primary-foreground rounded-full' type='submit'>Search</button></div></form>
+          <form expr:action='data:blog.canonicalHomepageUrl + "search"' method='get' role='search'><label class='font-display text-lg block mb-4' for='blog-search'>Search this blog</label><div class='flex gap-2'><input class='min-w-0 w-full px-3 py-2 rounded-lg border border-divider bg-background' id='blog-search' name='q' placeholder='Search posts…' type='search' expr:value='data:view.search.query'/><button class='px-4 py-2 bg-primary text-primary-foreground rounded-full' type='submit'>Search</button></div></form>
         </div>
       </aside>
     </b:if>
@@ -3947,7 +3948,7 @@ body#layout .theme-region, body#layout .theme-region > .widget { display: block;
   <button aria-label='Back to top' class='fixed bottom-6 right-6 z-50 w-11 h-11 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center hover:bg-primary/90' data-back-top='' hidden='hidden' type='button'><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
   <div class='site-footer'><b:section id='themeFooter' class='theme-region' maxwidgets='1' showaddelement='no'>
 <b:widget id='HTML105' type='HTML' version='2' title='Footer — text and links' locked='yes' mobile='yes'>
-<b:widget-settings><b:widget-setting name='content'><![CDATA[<footer role="contentinfo" class="py-14 border-t border-divider bg-background"><div class="max-w-6xl mx-auto px-6"><div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10"><div><h3 class="font-display text-lg font-bold mb-4"><span class="text-display">Your</span><span class="text-primary">Blog</span></h3><p class="text-body text-sm leading-relaxed">A personal blog about my work, ideas, and the things I learn.</p></div><div><h4 class="font-medium text-display mb-4 text-sm">Quick Links</h4><nav aria-label="Footer navigation" class="flex flex-col gap-2.5"><a class="text-body text-sm hover:text-primary transition-colors" href="/">Home</a><a class="text-body text-sm hover:text-primary transition-colors" href="/p/about.html" data-theme-link="about">About me</a><a href="/p/about.html" target="_blank" rel="noopener noreferrer" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="portfolio">Portfolio</a><a class="text-body text-sm hover:text-primary transition-colors" href="/p/contact.html" data-theme-link="contact">Contact</a></nav></div><div><h4 class="font-medium text-display mb-4 text-sm">Legal Stuff</h4><nav aria-label="Legal links" class="flex flex-col gap-2.5"><a class="text-body text-sm hover:text-primary transition-colors" href="/p/privacy-policy.html" data-theme-link="privacy">Privacy Policy</a><a class="text-body text-sm hover:text-primary transition-colors" href="/p/cookie-policy.html" data-theme-link="cookies">Cookie Policy</a></nav></div><div><h4 class="font-medium text-display mb-4 text-sm">Connect</h4><nav aria-label="Social links" class="flex flex-col gap-2.5"><a href="https://x.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="twitter">Twitter / X</a><a href="https://github.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="github">GitHub</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="linkedin">LinkedIn</a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="facebook">Facebook</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="instagram">Instagram</a><a href="/feeds/posts/default?alt=rss" target="_blank" rel="noopener noreferrer" class="text-body text-sm hover:text-primary transition-colors">RSS Feed</a></nav></div></div><div class="pt-6 border-t border-divider text-center"><p class="text-caption text-sm">© <span data-current-year="">2026</span> Your Blog. All rights reserved.</p></div></div></footer>]]></b:widget-setting></b:widget-settings>
+<b:widget-settings><b:widget-setting name='content'><![CDATA[<footer role="contentinfo" class="py-14 border-t border-divider bg-background"><div class="max-w-6xl mx-auto px-6"><div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10"><div><h3 class="font-display text-lg font-bold mb-4"><span class="text-display">Your</span><span class="text-primary">Blog</span></h3><p class="text-body text-sm leading-relaxed">A personal blog about my work, ideas, and the things I learn.</p></div><div><h4 class="font-medium text-display mb-4 text-sm">Quick Links</h4><nav aria-label="Footer navigation" class="flex flex-col gap-2.5"><a class="text-body text-sm hover:text-primary transition-colors" href="/">Home</a><a class="text-body text-sm hover:text-primary transition-colors" href="/p/about.html" data-theme-link="about">About me</a><a href="/p/about.html" target="_blank" rel="noopener noreferrer" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="portfolio">Portfolio</a><a class="text-body text-sm hover:text-primary transition-colors" href="/p/contact.html" data-theme-link="contact">Contact</a></nav></div><div><h4 class="font-medium text-display mb-4 text-sm">Legal Stuff</h4><nav aria-label="Legal links" class="flex flex-col gap-2.5"><a class="text-body text-sm hover:text-primary transition-colors" href="/p/privacy-policy.html" data-theme-link="privacy">Privacy Policy</a><a class="text-body text-sm hover:text-primary transition-colors" href="/p/cookie-policy.html" data-theme-link="cookies">Cookie Policy</a></nav></div><div><h4 class="font-medium text-display mb-4 text-sm">Connect</h4><nav aria-label="Social links" class="flex flex-col gap-2.5"><a href="https://x.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="twitter">Twitter / X</a><a href="https://github.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="github">GitHub</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="linkedin">LinkedIn</a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="facebook">Facebook</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer me" class="text-body text-sm hover:text-primary transition-colors" data-theme-link="instagram">Instagram</a><a href="/feeds/posts/default?alt=rss" target="_blank" rel="noopener noreferrer" class="text-body text-sm hover:text-primary transition-colors">RSS Feed</a></nav></div></div><div class="pt-6 border-t border-divider text-center"><p class="text-caption text-sm">© <span data-current-year="">2027</span> Your Blog. All rights reserved.</p></div></div></footer>]]></b:widget-setting></b:widget-settings>
 <b:includable id='main'><data:content/></b:includable>
 </b:widget></b:section></div>
   <script id='blogger-post-data' type='application/json'>[]</script>

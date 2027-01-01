@@ -7,16 +7,17 @@ export function renderPreview(template, { config, posts, media, kind = 'home', p
   const doc = new JSDOM(template, { contentType: 'text/xml' }).window.document;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const url = requestUrl || config.blogUrl + (kind === 'post' || kind === 'page' ? post.path : kind === 'search' ? '/search?q=TypeScript' : kind === 'label' ? '/search/label/Engineering' : kind === 'archive' ? '/2026/06/' : kind === 'error' ? '/missing.html' : '/');
+  const mobileQuery = new URL(url).searchParams.get('m') === '1' ? '?m=1' : '';
   function normalize(p) {
     let body = p.body;
     if (localAssets) for (const [name, src] of media) body = body.replaceAll(src, assetPrefix + name);
     return {
-      ...p, body, url: config.blogUrl + p.path,
+      ...p, body, url: config.blogUrl + p.path + mobileQuery,
       featuredImage: p.imageUrl ? localAssets && [...media].some(([, src]) => src === p.imageUrl) ? assetPrefix + [...media].find(([, src]) => src === p.imageUrl)[0] : p.imageUrl : '',
       author: { name: config.author, profileUrl: config.blogUrl + '/p/about.html' },
       date: p.published || p.date ? { iso8601: p.published, toString: () => p.date } : '',
       lastUpdated: { iso8601: p.updated },
-      labels: (p.labels || []).map(name => ({ name, url: config.blogUrl + '/search/label/' + encodeURIComponent(name) })),
+      labels: (p.labels || []).map(name => ({ name, url: config.blogUrl + '/search/label/' + encodeURIComponent(name) + mobileQuery })),
       allowComments: true,
       emailPostUrl: 'mailto:?subject=' + encodeURIComponent(p.title) + '&body=' + encodeURIComponent(config.blogUrl + p.path),
     };
@@ -24,7 +25,7 @@ export function renderPreview(template, { config, posts, media, kind = 'home', p
   const listing = kind === 'search' ? posts.filter(p => p.title.includes('TypeScript')) : kind === 'empty' ? [] : kind === 'label' ? posts.filter(p => p.labels.includes('Engineering')) : posts;
   const title = viewTitle || (kind === 'post' || kind === 'page' ? post.title : kind === 'search' ? 'Search results for TypeScript' : kind === 'label' ? 'Engineering' : kind === 'archive' ? 'June 2026' : kind === 'error' ? 'Page not found' : config.title);
   const context = {
-    blog: { title: config.title, homepageUrl: config.blogUrl + '/', canonicalUrl: url.split('?')[0], pageName: kind === 'archive' ? title : '', languageDirection: 'ltr', locale: 'en', postImageUrl: kind === 'post' ? post.imageUrl : '', metaDescription: nativeMetaDescription ?? searchDescription ?? config.description ?? '' },
+    blog: { title: config.title, homepageUrl: config.blogUrl + '/' + mobileQuery, canonicalHomepageUrl: config.blogUrl + '/', canonicalUrl: url.split('?')[0], pageName: kind === 'archive' ? title : '', languageDirection: 'ltr', locale: 'en', postImageUrl: kind === 'post' ? post.imageUrl : '', metaDescription: nativeMetaDescription ?? searchDescription ?? config.description ?? '' },
     view: { url, title, description: genericViewDescription ? config.description : searchDescription ?? '', isHomepage: kind === 'home', isPost: kind === 'post', isPage: kind === 'page', isSingleItem: ['post', 'page'].includes(kind), isMultipleItems: !['post', 'page', 'error'].includes(kind), isSearch: ['search', 'label', 'empty', 'listing'].includes(kind), isArchive: kind === 'archive', isError: kind === 'error', search: { query: kind === 'search' ? 'TypeScript' : '', label: kind === 'label' ? 'Engineering' : '' } },
     posts: (['post', 'page'].includes(kind) ? [post] : listing.slice(0, 6)).map(normalize),
     labels: [...new Set(posts.flatMap(p => p.labels))].map(name => ({ name, count: posts.filter(p => p.labels.includes(name)).length, url: config.blogUrl + '/search/label/' + encodeURIComponent(name) })).sort((a, b) => a.name.localeCompare(b.name)),
@@ -49,7 +50,12 @@ export function renderPreview(template, { config, posts, media, kind = 'home', p
       .replace(/data:([\w.]+)/g, 'get("$1")').replace(/\?:/g, '||').replace(/\band\b/g, '&&').replace(/\bor\b/g, '||')
       .replace(/__s(\d+)__/g, (_, index) => strings[Number(index)]);
     const snippet = (html, options) => JSDOM.fragment(html).textContent.replace(/\s+/g, ' ').trim().slice(0, options.length);
-    const urlPath = (base, pathname) => new URL(pathname, String(base)).href;
+    const urlPath = (base, pathname) => {
+      const originUrl = new URL(String(base));
+      const resolved = new URL(pathname, originUrl);
+      if (originUrl.search && !resolved.search) resolved.search = originUrl.search;
+      return resolved.href;
+    };
     const resize = (value, width) => googleImageVariant(value, width) || value;
     const sourceSet = (value, widths) => googleImageVariant(value, widths[0]) ? widths.map(width => resize(value, width) + ' ' + width + 'w').join(', ') : '';
     return Function('get', 'snippet', 'resizeImage', 'sourceSet', 'path', 'return (' + js + ');')(get, snippet, resize, sourceSet, urlPath);
